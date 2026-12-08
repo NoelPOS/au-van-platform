@@ -1,0 +1,11 @@
+{
+	# The other site's Caddy terminated TLS; keep its X-Forwarded-Proto and client address.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+	reverse_proxy web:8080
+}

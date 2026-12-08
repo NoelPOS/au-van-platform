@@ -126,3 +126,4 @@ Route grouping, colours and labels in the web app are presentation and are deriv
 - [ADR-020: Sign In to the Live Demo Without LINE](adr/020-demo-sign-in.md)
 - [ADR-021: Keep the Next Week Scheduled from a Day Template with an In-App Job](adr/021-rolling-schedule-from-a-day-template.md)
 - [ADR-022: Students Pick a Route First; Staff Keep the Day and See Routes by Colour](adr/022-route-first-navigation-and-route-identity.md)
+- [ADR-023: Share the Live Host with Another Site](adr/023-share-the-live-host-with-another-site.md)
