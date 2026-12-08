@@ -602,6 +602,33 @@ sudo -u deploy deploy/deploy.sh "$(sudo -u deploy git rev-parse <short sha>)"
 The next push to `main` deploys its tip again. A rollback does not undo a
 database migration; restore a backup for that.
 
+### Sharing a host
+
+Since 2026-12-09 the live stack runs on VetMiMi's instance in `ap-southeast-2`
+([ADR-023](adr/023-share-the-live-host-with-another-site.md)), and the
+dedicated `ap-southeast-1` instance above is gone. VetMiMi's Caddy owns ports
+80 and 443 and the certificate for `auvan.duckdns.org`, and forwards to this
+stack's Caddy on the `shared-edge` Docker network.
+
+- `/opt/au-van/.env` sets `SHARED_HOST=true`, so `deploy/deploy.sh` layers
+  `compose.shared-host.yaml`: no published ports, `deploy/Caddyfile.shared-host`
+  (plain HTTP, trusting the forwarded headers) and lower memory limits. The
+  backup and restore commands below work unchanged.
+- VetMiMi's Caddy imports `/srv/vetmimi/deploy/compose/caddy/sites/*.caddy`.
+  `auvan.caddy` there holds:
+
+  ```text
+  auvan.duckdns.org {
+  	reverse_proxy auvan-proxy:80
+  }
+  ```
+
+  After editing it, reload VetMiMi's Caddy from `/srv/vetmimi/deploy/compose`
+  with `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+- The repository is cloned over `https://` as `deploy`, and the forced-command
+  deploy key sits beside VetMiMi's in `/home/deploy/.ssh/authorized_keys`.
+- Start VetMiMi before this stack: its compose project creates `shared-edge`.
+
 ### Backups
 
 At 03:00 server time, `deploy/backup.sh` writes a `pg_dump` in custom format to

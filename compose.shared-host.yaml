@@ -1,0 +1,28 @@
+# Layered after compose.prod.yaml when the server's .env sets SHARED_HOST=true
+# (docs/deployment.md, "Sharing a host"). The other site's Caddy owns ports 80
+# and 443 and the certificate, and forwards to this Caddy as auvan-proxy.
+services:
+  caddy:
+    ports: !reset []
+    volumes: !override
+      - ./deploy/Caddyfile.shared-host:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 64m
+    networks:
+      default:
+      shared-edge:
+        aliases: [auvan-proxy]
+
+  api:
+    mem_limit: 896m
+
+  postgres:
+    mem_limit: 384m
+
+  object-store:
+    mem_limit: 128m
+
+networks:
+  shared-edge:
+    external: true

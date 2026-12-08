@@ -37,6 +37,13 @@ head_is "$first" || fail "did not check out the sha passed through SSH"
 grep -qx 'compose -f compose.yaml -f compose.prod.yaml up -d --build --remove-orphans --wait --wait-timeout 300' \
   "$work/docker.log" || fail "did not restart the production stack"
 grep -qx 'image prune -f' "$work/docker.log" || fail "did not prune dangling images"
+grep -qx 'builder prune -f --filter until=72h' "$work/docker.log" || fail "did not prune the old build cache"
+
+echo 'SHARED_HOST=true' > "$work/server/.env"
+rm "$work/docker.log"
+SSH_ORIGINAL_COMMAND=$first "$deploy" >/dev/null
+grep -qx 'compose -f compose.yaml -f compose.prod.yaml -f compose.shared-host.yaml up -d --build --remove-orphans --wait --wait-timeout 300' \
+  "$work/docker.log" || fail "did not layer compose.shared-host.yaml on a shared host"
 
 "$deploy" >/dev/null
 head_is "$second" || fail "did not fetch and check out the tip of main by default"

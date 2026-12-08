@@ -21,9 +21,16 @@ main() {
   git checkout --quiet --detach "${sha:-origin/main}"
   echo "deploy: $(git log -1 --format='%h %s')"
 
-  docker compose -f compose.yaml -f compose.prod.yaml \
+  local files=(-f compose.yaml -f compose.prod.yaml)
+  if grep -qx 'SHARED_HOST=true' .env; then
+    files+=(-f compose.shared-host.yaml)
+  fi
+
+  docker compose "${files[@]}" \
     up -d --build --remove-orphans --wait --wait-timeout 300
   docker image prune -f
+  # The build cache grew to 7 GB on a 20 GB disk; a full disk stops PostgreSQL.
+  docker builder prune -f --filter until=72h
 }
 
 main "$@"
